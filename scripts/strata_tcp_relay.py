@@ -45,6 +45,10 @@ def handle(client: socket.socket, target: tuple[str, int]) -> None:
     except OSError:
         client.close()
         return
+    # create_connection leaves its connect timeout on the socket. A large
+    # prompt can take much longer to produce a first byte, so forward in
+    # blocking mode and let the HTTP client enforce its request deadline.
+    upstream.settimeout(None)
     threads = [
         threading.Thread(target=pipe, args=(client, upstream), daemon=True),
         threading.Thread(target=pipe, args=(upstream, client), daemon=True),
